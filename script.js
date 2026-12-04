@@ -22,24 +22,45 @@ const revealObserver = new IntersectionObserver(
 document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
 
 /* ─── ACTIVE NAV LINK ON SCROLL ─── */
-const sections = document.querySelectorAll('main section[id]');
 const navLinks = document.querySelectorAll('.nav-links a');
+const navSections = ['about', 'work', 'skills', 'contact']
+  .map((id) => document.getElementById(id))
+  .filter(Boolean);
 
-const navObserver = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        const id = entry.target.getAttribute('id');
-        navLinks.forEach((link) => {
-          link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
-        });
+function updateActiveNav() {
+  const atBottom =
+    window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+
+  let active = null;
+
+  if (atBottom) {
+    active = navSections[navSections.length - 1];
+  } else {
+    const threshold = window.innerHeight * 0.3;
+    navSections.forEach((section) => {
+      if (section.getBoundingClientRect().top <= threshold) {
+        active = section;
       }
     });
-  },
-  { threshold: 0.35 }
-);
+  }
 
-sections.forEach((s) => navObserver.observe(s));
+  navLinks.forEach((link) => {
+    link.classList.toggle('active', active ? link.getAttribute('href') === `#${active.id}` : false);
+  });
+}
+
+let rafPending = false;
+window.addEventListener('scroll', () => {
+  if (!rafPending) {
+    rafPending = true;
+    requestAnimationFrame(() => {
+      updateActiveNav();
+      rafPending = false;
+    });
+  }
+}, { passive: true });
+
+updateActiveNav();
 
 /* ─── MOBILE NAV TOGGLE ─── */
 const toggle = document.querySelector('.nav-toggle');
