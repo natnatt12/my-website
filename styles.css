@@ -60,6 +60,10 @@ button { font-family: inherit; }
   scroll-margin-top: 58px;
 }
 
+#social-content {
+  scroll-margin-top: 90px;
+}
+
 /* ═══════════════════════════════════════════
    TYPOGRAPHY
 ═══════════════════════════════════════════ */
