@@ -106,3 +106,30 @@ staggerGroups.forEach((selector) => {
     el.style.transitionDelay = `${i * 60}ms`;
   });
 });
+
+/* ─── PHOTO LIGHTBOX ─── */
+const lightbox = document.getElementById('photoLightbox');
+const lightboxImg = document.getElementById('photoLightboxImg');
+const lightboxCaption = document.getElementById('photoLightboxCaption');
+const lightboxClose = document.getElementById('photoLightboxClose');
+
+if (lightbox) {
+  document.querySelectorAll('.photo-thumb').forEach((img) => {
+    img.addEventListener('click', () => {
+      lightboxImg.src = img.src;
+      lightboxImg.alt = img.alt;
+      lightboxCaption.textContent = img.dataset.caption || '';
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  lightboxClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+}
