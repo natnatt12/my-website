@@ -58,27 +58,18 @@
       color: #1c1917;
     }
 
-    .photo-section { margin-bottom: 3.5rem; }
-
-    .section-label {
-      font-size: 0.68rem;
-      font-weight: 500;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: #d6d3d0;
-      margin-bottom: 0.9rem;
-    }
-
     .photo-grid {
-      columns: 3;
-      column-gap: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: flex-start;
     }
 
     .photo-fig {
-      break-inside: avoid;
-      -webkit-column-break-inside: avoid;
-      margin: 0 0 1.5rem;
+      /* flex shorthand (grow shrink basis) set inline per photo */
+      margin: 0;
       cursor: pointer;
+      min-width: 0;
     }
 
     .photo-fig img {
@@ -137,13 +128,8 @@
     }
     .lightbox-close:hover { color: #fff; }
 
-    @media (max-width: 860px) {
-      .photo-grid { columns: 2; }
-    }
-
     @media (max-width: 480px) {
       .page { padding: 2.5rem 1.25rem 5rem; }
-      .photo-grid { columns: 1; }
     }
   </style>
 </head>
@@ -169,63 +155,49 @@
   <script>
     /* ── PHOTO DATA ── add one object per photo to extend the gallery */
     const photos = [
-      { file: 'img/01-golden-gate-sunset.jpg', group: 'Bay Area', caption: 'Golden hour at the bridge',       alt: 'Golden Gate Bridge tower in warm evening light with the city skyline behind it' },
-      { file: 'img/02-window-view.jpg',         group: 'Bay Area', caption: 'The bridge, through a window',   alt: 'Golden Gate Bridge seen through a shop window framed by warm interior light' },
-      { file: 'img/03-city-street.jpg',          group: 'Bay Area', caption: 'Downhill city street',           alt: 'Long San Francisco street with cable car tracks running toward the bay' },
-      { file: 'img/04-lake-boulders.jpg',        group: 'Lake',     caption: 'Winter boulders and pines',      alt: 'Granite boulders and pine trees on a lake shore with snowy mountains behind' },
-      { file: 'img/05-lake-pine.jpg',            group: 'Lake',     caption: 'One pine, one lake',             alt: 'A tall pine tree beside a clear blue lake and snow-capped ridge' },
-      { file: 'img/06-lake-framed.jpg',          group: 'Lake',     caption: 'Framed by branches',             alt: 'Blue lake and snowy mountain seen through pine branches' },
-      { file: 'img/07-autumn-skyline.jpg',       group: 'New York', caption: 'Autumn, with the skyline',       alt: 'Autumn trees framing a pond and tall Manhattan towers' },
-      { file: 'img/08-autumn-pond.jpg',          group: 'New York', caption: 'Quiet pond, golden hour',        alt: 'A person fishing at a pond with golden autumn reeds and trees' },
-      { file: 'img/09-pom-portrait.jpg',         group: 'Pets',     caption: 'Meadow walk',                    alt: 'Cream-colored Pomeranian in a plaid bow-tie harness walking through clover' },
-      { file: 'img/10-pom-walk.jpg',             group: 'Pets',     caption: 'Happy walk',                     alt: 'Smiling Pomeranian on a leash in a green clover field' },
+      { file: 'img/01-golden-gate-sunset.jpg', w: 1567, h: 1045, caption: 'Golden hour at the bridge',       alt: 'Golden Gate Bridge tower in warm evening light with the city skyline behind it' },
+      { file: 'img/02-window-view.jpg',         w: 1045, h: 1567, caption: 'The bridge, through a window',   alt: 'Golden Gate Bridge seen through a shop window framed by warm interior light' },
+      { file: 'img/03-city-street.jpg',          w:  963, h: 1445, caption: 'Downhill city street',           alt: 'Long San Francisco street with cable car tracks running toward the bay' },
+      { file: 'img/04-lake-boulders.jpg',        w: 1567, h: 1045, caption: 'Winter boulders and pines',      alt: 'Granite boulders and pine trees on a lake shore with snowy mountains behind' },
+      { file: 'img/05-lake-pine.jpg',            w: 1045, h: 1567, caption: 'One pine, one lake',             alt: 'A tall pine tree beside a clear blue lake and snow-capped ridge' },
+      { file: 'img/06-lake-framed.jpg',          w: 1045, h: 1567, caption: 'Framed by branches',             alt: 'Blue lake and snowy mountain seen through pine branches' },
+      { file: 'img/07-autumn-skyline.jpg',       w: 1600, h: 1067, caption: 'Autumn, with the skyline',       alt: 'Autumn trees framing a pond and tall Manhattan towers' },
+      { file: 'img/08-autumn-pond.jpg',          w: 1600, h: 1067, caption: 'Quiet pond, golden hour',        alt: 'A person fishing at a pond with golden autumn reeds and trees' },
+      { file: 'img/09-pom-portrait.jpg',         w: 1044, h: 1566, caption: 'Meadow walk',                    alt: 'Cream-colored Pomeranian in a plaid bow-tie harness walking through clover' },
+      { file: 'img/10-pom-walk.jpg',             w: 1044, h: 1566, caption: 'Happy walk',                     alt: 'Smiling Pomeranian on a leash in a green clover field' },
     ];
 
     /* ── BUILD GALLERY ── */
     const gallery = document.getElementById('gallery');
-    const groups = {};
-    const groupOrder = [];
+    const grid = document.createElement('div');
+    grid.className = 'photo-grid';
 
     photos.forEach(p => {
-      if (!groups[p.group]) { groups[p.group] = []; groupOrder.push(p.group); }
-      groups[p.group].push(p);
+      const ratio = p.w / p.h;
+      const fig = document.createElement('figure');
+      fig.className = 'photo-fig';
+      fig.style.flex = `${ratio} 1 ${ratio * 240}px`;
+
+      const img = document.createElement('img');
+      img.src = p.file;
+      img.alt = p.alt;
+      img.loading = 'lazy';
+      img.dataset.caption = p.caption;
+
+      const cap = document.createElement('figcaption');
+      cap.textContent = p.caption;
+
+      fig.appendChild(img);
+      fig.appendChild(cap);
+      grid.appendChild(fig);
     });
 
-    groupOrder.forEach(groupName => {
-      const groupPhotos = groups[groupName];
+    /* Prevents the last (short) row from stretching to fill the full width */
+    const spacer = document.createElement('div');
+    spacer.style.flexGrow = '10';
+    grid.appendChild(spacer);
 
-      const section = document.createElement('div');
-      section.className = 'photo-section';
-
-      const label = document.createElement('p');
-      label.className = 'section-label';
-      label.textContent = groupName;
-      section.appendChild(label);
-
-      const grid = document.createElement('div');
-      grid.className = 'photo-grid';
-
-      groupPhotos.forEach(p => {
-        const fig = document.createElement('figure');
-        fig.className = 'photo-fig';
-
-        const img = document.createElement('img');
-        img.src = p.file;
-        img.alt = p.alt;
-        img.loading = 'lazy';
-        img.dataset.caption = p.caption;
-
-        const cap = document.createElement('figcaption');
-        cap.textContent = p.caption;
-
-        fig.appendChild(img);
-        fig.appendChild(cap);
-        grid.appendChild(fig);
-      });
-
-      section.appendChild(grid);
-      gallery.appendChild(section);
-    });
+    gallery.appendChild(grid);
 
     /* ── LIGHTBOX ── */
     const lightbox    = document.getElementById('lightbox');
